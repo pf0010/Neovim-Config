@@ -1031,5 +1031,8 @@ end)
 vim.keymap.set('n', '<leader>cc', function()
   cppman.input()
 end)
+
+--- Molten
+vim.g.python3_host_prog = vim.fn.expand '~/.virtualenvs/neovim/bin/python3'
 -- The line beneath this is called `modeline`. See `:help modeline`
 -- vim: ts=2 sts=2 sw=2 et
