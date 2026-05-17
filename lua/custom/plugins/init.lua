@@ -1,5 +1,11 @@
--- You can add your own plugins here or in other files in this directory!
---  I promise not to create any merge conflicts in this directory :)
---
--- See the kickstart.nvim README for more information
-return {}
+local dir = vim.fn.stdpath("config") .. "/lua/custom/plugins"
+local files = {}
+for name, type in vim.fs.dir(dir) do
+	if (type == "file" or type == "link") and name:sub(-4) == ".lua" and name ~= "init.lua" then
+		table.insert(files, name)
+	end
+end
+table.sort(files)
+for _, name in ipairs(files) do
+	require("custom.plugins." .. name:sub(1, -5))
+end

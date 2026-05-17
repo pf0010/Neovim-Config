@@ -1,13 +1,13 @@
-return {
-    "kawre/leetcode.nvim",
-    build = ":TSUpdate html", -- if you have `nvim-treesitter` installed
-    dependencies = {
-        "nvim-telescope/telescope.nvim",
-        -- "ibhagwan/fzf-lua",
-        "nvim-lua/plenary.nvim",
-        "MunifTanjim/nui.nvim",
-    },
-    opts = {
-        -- configuration goes here
-    },
-}
+vim.pack.add({"https://github.com/nvim-lua/plenary.nvim"})
+vim.pack.add({"https://github.com/MunifTanjim/nui.nvim"})
+vim.pack.add({
+	{
+		src = "https://github.com/kawre/leetcode.nvim",
+		branch = "main",
+		build = ":TSUpdate html",
+	},
+})
+
+require("leetcode").setup({
+	lang = "cpp",
+})
