@@ -1,0 +1,3 @@
+-- Autocmds are automatically loaded on the VeryLazy event
+-- Default autocmds that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/autocmds.lua
+-- (yank highlight, restore cursor position, wrap+spell for markdown/text/gitcommit are LazyVim defaults)
