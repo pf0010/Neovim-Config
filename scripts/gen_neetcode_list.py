@@ -38,6 +38,8 @@ def main():
         "-- One entry per problem, in NeetCode's order. `slug` is the LeetCode",
         "-- URL slug (leetcode.com/problems/<slug>/), which is how leetcode.nvim",
         "-- identifies a problem.",
+        "-- (stylua skips the table below: one problem per line is easier to scan)",
+        "-- stylua: ignore",
         "return {",
     ]
     count = 0
