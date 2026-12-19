@@ -25,25 +25,25 @@ local M = {}
 -- The lists you can pass to :NeetCode, keyed by the argument name (the same
 -- keys as in problems.lua). `order` fixes the order for tab completion.
 local LISTS = {
-  ["150"] = { label = "NeetCode 150", order = 1 },
-  ["250"] = { label = "NeetCode 250", order = 2 },
-  blind75 = { label = "Blind 75", order = 3 },
+    ["150"] = { label = "NeetCode 150", order = 1 },
+    ["250"] = { label = "NeetCode 250", order = 2 },
+    blind75 = { label = "Blind 75", order = 3 },
 }
 
 local function list_names()
-  local names = vim.tbl_keys(LISTS)
-  table.sort(names, function(a, b)
-    return LISTS[a].order < LISTS[b].order
-  end)
-  return names
+    local names = vim.tbl_keys(LISTS)
+    table.sort(names, function(a, b)
+        return LISTS[a].order < LISTS[b].order
+    end)
+    return names
 end
 local DEFAULT_LIST = "150"
 
 -- leetcode.nvim only knows who you are (and which problems you've solved)
 -- after it has started and signed in, which happens when you run :Leet.
 local function leetcode_signed_in()
-  local ok, config = pcall(require, "leetcode.config")
-  return ok and config.auth ~= nil and config.auth.is_signed_in == true
+    local ok, config = pcall(require, "leetcode.config")
+    return ok and config.auth ~= nil and config.auth.is_signed_in == true
 end
 
 -- Problems in the chosen list, grouped by topic. Topics and problems keep
@@ -51,102 +51,102 @@ end
 --
 -- Returns a list of { name = "Arrays & Hashing", slugs = { "contains-duplicate", ... } }.
 local function topics_for(list_name)
-  local topics, by_name = {}, {}
-  for _, p in ipairs(require("neetcode.problems")[list_name]) do
-    local topic = by_name[p.topic]
-    if not topic then
-      topic = { name = p.topic, slugs = {} }
-      by_name[p.topic] = topic
-      table.insert(topics, topic)
+    local topics, by_name = {}, {}
+    for _, p in ipairs(require("neetcode.problems")[list_name]) do
+        local topic = by_name[p.topic]
+        if not topic then
+            topic = { name = p.topic, slugs = {} }
+            by_name[p.topic] = topic
+            table.insert(topics, topic)
+        end
+        table.insert(topic.slugs, p.slug)
     end
-    table.insert(topic.slugs, p.slug)
-  end
-  return topics
+    return topics
 end
 
 -- Turn our slugs into leetcode.nvim's own problem records (from its local
 -- cache), which carry your solved status and everything its picker needs.
 local function to_questions(slugs, by_slug)
-  local questions = {}
-  for _, slug in ipairs(slugs) do
-    local q = by_slug[slug]
-    if q then
-      table.insert(questions, q)
-    else
-      -- Only happens if LeetCode renames a problem; `:Leet cache update`
-      -- or regenerating problems.lua usually fixes it.
-      vim.notify("NeetCode: `" .. slug .. "` isn't in leetcode.nvim's problem cache", vim.log.levels.WARN)
+    local questions = {}
+    for _, slug in ipairs(slugs) do
+        local q = by_slug[slug]
+        if q then
+            table.insert(questions, q)
+        else
+            -- Only happens if LeetCode renames a problem; `:Leet cache update`
+            -- or regenerating problems.lua usually fixes it.
+            vim.notify("NeetCode: `" .. slug .. "` isn't in leetcode.nvim's problem cache", vim.log.levels.WARN)
+        end
     end
-  end
-  return questions
+    return questions
 end
 
 local function count_solved(questions)
-  local n = 0
-  for _, q in ipairs(questions) do
-    if q.status == "ac" then
-      n = n + 1
+    local n = 0
+    for _, q in ipairs(questions) do
+        if q.status == "ac" then
+            n = n + 1
+        end
     end
-  end
-  return n
+    return n
 end
 
 ---@param list_name? string "150" (default), "250" or "blind75"
 function M.open(list_name)
-  list_name = list_name or DEFAULT_LIST
-  local list = LISTS[list_name]
-  if not list then
-    vim.notify(
-      ("NeetCode: unknown list `%s`. Try: %s"):format(list_name, table.concat(list_names(), ", ")),
-      vim.log.levels.ERROR
-    )
-    return
-  end
-
-  if not leetcode_signed_in() then
-    vim.notify("NeetCode: start leetcode.nvim first with :Leet, then run :NeetCode again", vim.log.levels.WARN)
-    return
-  end
-
-  -- Index leetcode.nvim's cached problem list by slug for quick lookups.
-  local by_slug = {}
-  for _, q in ipairs(require("leetcode.cache.problemlist").get()) do
-    by_slug[q.title_slug] = q
-  end
-
-  -- One menu entry per topic, plus "All topics" at the top.
-  local choices = {}
-  local all = {}
-  for _, topic in ipairs(topics_for(list_name)) do
-    local questions = to_questions(topic.slugs, by_slug)
-    vim.list_extend(all, questions)
-    table.insert(choices, { name = topic.name, questions = questions })
-  end
-  table.insert(choices, 1, { name = "All topics", questions = all })
-
-  vim.ui.select(choices, {
-    prompt = list.label,
-    format_item = function(choice)
-      return ("%-26s %3d/%-3d solved"):format(choice.name, count_solved(choice.questions), #choice.questions)
-    end,
-  }, function(choice)
-    if not choice then
-      return -- menu cancelled
+    list_name = list_name or DEFAULT_LIST
+    local list = LISTS[list_name]
+    if not list then
+        vim.notify(
+            ("NeetCode: unknown list `%s`. Try: %s"):format(list_name, table.concat(list_names(), ", ")),
+            vim.log.levels.ERROR
+        )
+        return
     end
-    -- Hand the topic's problems to leetcode.nvim's normal question picker.
-    -- `{}` = no extra difficulty/status filters.
-    require("leetcode.picker").question(choice.questions, {})
-  end)
+
+    if not leetcode_signed_in() then
+        vim.notify("NeetCode: start leetcode.nvim first with :Leet, then run :NeetCode again", vim.log.levels.WARN)
+        return
+    end
+
+    -- Index leetcode.nvim's cached problem list by slug for quick lookups.
+    local by_slug = {}
+    for _, q in ipairs(require("leetcode.cache.problemlist").get()) do
+        by_slug[q.title_slug] = q
+    end
+
+    -- One menu entry per topic, plus "All topics" at the top.
+    local choices = {}
+    local all = {}
+    for _, topic in ipairs(topics_for(list_name)) do
+        local questions = to_questions(topic.slugs, by_slug)
+        vim.list_extend(all, questions)
+        table.insert(choices, { name = topic.name, questions = questions })
+    end
+    table.insert(choices, 1, { name = "All topics", questions = all })
+
+    vim.ui.select(choices, {
+        prompt = list.label,
+        format_item = function(choice)
+            return ("%-26s %3d/%-3d solved"):format(choice.name, count_solved(choice.questions), #choice.questions)
+        end,
+    }, function(choice)
+        if not choice then
+            return -- menu cancelled
+        end
+        -- Hand the topic's problems to leetcode.nvim's normal question picker.
+        -- `{}` = no extra difficulty/status filters.
+        require("leetcode.picker").question(choice.questions, {})
+    end)
 end
 
 function M.setup()
-  vim.api.nvim_create_user_command("NeetCode", function(opts)
-    M.open(opts.args ~= "" and opts.args or nil)
-  end, {
-    nargs = "?",
-    complete = list_names,
-    desc = "Browse NeetCode 150 / 250 / Blind 75 problems in leetcode.nvim",
-  })
+    vim.api.nvim_create_user_command("NeetCode", function(opts)
+        M.open(opts.args ~= "" and opts.args or nil)
+    end, {
+        nargs = "?",
+        complete = list_names,
+        desc = "Browse NeetCode 150 / 250 / Blind 75 problems in leetcode.nvim",
+    })
 end
 
 return M
