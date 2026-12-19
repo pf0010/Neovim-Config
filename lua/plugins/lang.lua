@@ -18,4 +18,15 @@ return {
     -- use markview instead of render-markdown (from the markdown extra)
     { "MeanderingProgrammer/render-markdown.nvim", enabled = false },
     { "OXY2DEV/markview.nvim", lazy = false },
+  -- LaTeX: view PDFs in zathura (vimtex comes from the tex extra)
+  {
+    "lervag/vimtex",
+    init = function()
+      vim.g.vimtex_view_method = "zathura"
+    end,
+  },
+
+  -- use markview instead of render-markdown (from the markdown extra)
+  { "MeanderingProgrammer/render-markdown.nvim", enabled = false },
+  { "OXY2DEV/markview.nvim", lazy = false },
 }
